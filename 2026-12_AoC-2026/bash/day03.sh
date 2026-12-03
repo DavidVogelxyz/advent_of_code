@@ -4,50 +4,40 @@ INPUT_FILE="../inputs/d03.txt"
 
 part_one() {
     local rows_total="${#arr[@]}"
+    local cols_total="${#arr[0]}"
     local sum=0
 
     # Read through rows (vertically)
-    for ((row=0; row < rows_total; row++)); do
-        # Get the current line
-        local pos_start=(${arr[$row]})
-
-        # Total number of chars in row
-        local cols_total="${#pos_start}"
-
+    for ((y=0; y < rows_total; y++)); do
         # Read through the cols (horizontally)
-        for ((col=0; col < cols_total; col++)); do
-            local char="${pos_start:$col:1}"
-
+        for ((x=0; x < cols_total; x++)); do
             # if not a tree, move to next item
-            if ! [[ "$char" == "#" ]]; then
+            if ! [[ "${arr[$y]:$x:1}" == "#" ]]; then
                 continue
             fi
 
-            # if 1st tree is found, look down for other trees
-            for ((y="$((row + 1))"; y < $rows_total; y++)); do
+            # if 1st tree is found, look right for other trees
+            for ((dx="$((x+1))"; dx < cols_total; dx++)); do
+                local second="${arr[$y]:$dx:1}"
+
                 # if not a tree, move to next item
-                if ! [[ "${arr[$y]:$col:1}" == "#" ]]; then
+                if ! [[ "$second" == "#" ]]; then
                     continue
                 fi
 
-                # if 2nd tree is found, go back to 1st tree and look right for 3rd tree
-                for ((x="$((col + 1))"; x < $cols_total; x++)); do
-                    # if not a tree, move to next item
-                    if ! [[ "${pos_start:$x:1}" == "#" ]]; then
-                        continue
-                    fi
+                local delta="$((dx - x))"
 
-                    # if 3rd tree is found, check if "$x,$y" is tree; if not, move to next item
-                    if ! [[ "${arr[$y]:$x:1}" == "#" ]]; then
-                        continue
-                    fi
+                # if second is found, check for third
+                if ! [[ "${arr["$((y + delta))"]:$x:1}" == "#" ]]; then
+                    continue
+                fi
 
-                    # if all 4 trees are found, this is a rectangle
-                    # only increment `sum` if a square
-                    if ((($x - $col) == ($y - $row))); then
-                        sum="$((sum + 1))"
-                    fi
-                done
+                # if third is found, check for fourth
+                if ! [[ "${arr["$((y + delta))"]:$dx:1}" == "#" ]]; then
+                    continue
+                fi
+
+                sum="$((sum + 1))"
             done
         done
     done
