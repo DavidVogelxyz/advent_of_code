@@ -63,9 +63,25 @@ part_one() {
     echo "2026 D04 P1 = $sum"
 }
 
+part_two() {
+    local sum=0
+    local single_line=""
+
+    while read -r line; do
+        single_line+="$line"
+    done < "$INPUT_FILE"
+
+    chunk_and_compare "$single_line"
+
+    echo "2026 D04 P2 = $sum"
+}
+
 main() {
     # PART ONE
     part_one
+
+    # PART TWO
+    part_two
 }
 
 main
